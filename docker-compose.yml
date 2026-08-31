@@ -1,0 +1,7 @@
+services:
+  dashboard:
+    build: .
+    container_name: dashboard-hrro
+    restart: always
+    ports:
+      - "8080:80"

@@ -3,10 +3,11 @@ import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, 
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area, ComposedChart
 } from 'recharts';
-import { 
-  Activity, Bed, Syringe, AlertTriangle, 
+import {
+  Activity, Bed, Syringe, AlertTriangle,
   ShieldAlert, Stethoscope, Clock, CalendarDays, HeartPulse,
-  Lightbulb, TrendingUp, Info, MapPin, Building2, TrendingDown, Users
+  Lightbulb, TrendingUp, Info, MapPin, Building2, TrendingDown, Users,
+  Ambulance, RefreshCcw, ClipboardList, Hospital
 } from 'lucide-react';
 
 // --- Processamento de Dados com base nos CSVs fornecidos ---
@@ -30,6 +31,12 @@ const data2026 = [
   { name: 'Jan/26', ocupacao: 94.22, ortopedia: 251, hanseniase: 15, geral: 6, totalCirurgias: 272 },
   { name: 'Fev/26', ocupacao: 94.51, ortopedia: 238, hanseniase: 12, geral: 13, totalCirurgias: 263 },
   { name: 'Mar/26', ocupacao: 93.72, ortopedia: 175, hanseniase: 9, geral: 14, totalCirurgias: 198 },
+  // Dados a partir daqui incluídos com base em "Dados 2026.xlsx"
+  { name: 'Abr/26', ocupacao: 95.28, ortopedia: 239, hanseniase: 16, geral: 16, totalCirurgias: 271 },
+  { name: 'Mai/26', ocupacao: 92.82, ortopedia: 249, hanseniase: 9, geral: 20, totalCirurgias: 278 },
+  { name: 'Jun/26', ocupacao: 94.68, ortopedia: 274, hanseniase: 15, geral: 25, totalCirurgias: 314 },
+  { name: 'Jul/26', ocupacao: 92.01, ortopedia: 291, hanseniase: 14, geral: 5, totalCirurgias: 310 },
+  { name: 'Ago/26', ocupacao: 58.60, ortopedia: 262, hanseniase: 2, geral: 0, totalCirurgias: 264 },
 ];
 
 const especialidadesData = [
@@ -39,6 +46,48 @@ const especialidadesData = [
 ];
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b']; // Cores para o gráfico de pizza
+
+// --- Novos dados 2026 (fonte: tabelas/Dados 2026.xlsx) ---
+
+const ocupacao2026 = [
+  { name: 'Jan/26', geral: 95.05, infectados: 93.40 },
+  { name: 'Fev/26', geral: 93.61, infectados: 95.40 },
+  { name: 'Mar/26', geral: 95.12, infectados: 94.04 },
+  { name: 'Abr/26', geral: 95.28, infectados: 90.64 },
+  { name: 'Mai/26', geral: 92.82, infectados: 94.39 },
+  { name: 'Jun/26', geral: 94.68, infectados: 90.97 },
+  { name: 'Jul/26', geral: 92.01, infectados: 79.42 },
+  { name: 'Ago/26', geral: 58.60, infectados: 57.92 },
+];
+
+const altaComplexidade2026 = [
+  { name: 'Jan/26', hbap: 49, hospitalCentral: 0, prontocordis: 8, institutoCoracao: 4, samar: 0 },
+  { name: 'Fev/26', hbap: 27, hospitalCentral: 0, prontocordis: 2, institutoCoracao: 7, samar: 0 },
+  { name: 'Mar/26', hbap: 42, hospitalCentral: 1, prontocordis: 3, institutoCoracao: 8, samar: 0 },
+  { name: 'Abr/26', hbap: 32, hospitalCentral: 0, prontocordis: 1, institutoCoracao: 3, samar: 0 },
+  { name: 'Mai/26', hbap: 34, hospitalCentral: 8, prontocordis: 0, institutoCoracao: 5, samar: 0 },
+  { name: 'Jun/26', hbap: 24, hospitalCentral: 14, prontocordis: 0, institutoCoracao: 3, samar: 0 },
+  { name: 'Jul/26', hbap: 43, hospitalCentral: 44, prontocordis: 3, institutoCoracao: 1, samar: 10 },
+  { name: 'Ago/26', hbap: 37, hospitalCentral: 16, prontocordis: 0, institutoCoracao: 0, samar: 8 },
+];
+
+const DEST_COLORS = { hbap: '#3b82f6', hospitalCentral: '#10b981', prontocordis: '#f59e0b', institutoCoracao: '#8b5cf6', samar: '#ec4899' };
+
+const examesPorTipo2026 = [
+  { name: 'TC', value: 301 },
+  { name: 'USG', value: 109 },
+  { name: 'RX', value: 51 },
+  { name: 'RNM', value: 48 },
+  { name: 'ECO', value: 22 },
+  { name: 'USG Doppler', value: 17 },
+  { name: 'Endoscopia', value: 3 },
+  { name: 'Cintilografia', value: 1 },
+];
+
+const totalEncaminhamentosAltaComplexidade = altaComplexidade2026.reduce(
+  (acc, m) => acc + m.hbap + m.hospitalCentral + m.prontocordis + m.institutoCoracao + m.samar,
+  0
+);
 
 // --- Componentes Auxiliares ---
 
@@ -444,12 +493,12 @@ export default function App() {
       <div className="mt-12 mb-12">
         <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center">
           <TrendingUp className="mr-2 text-blue-500" />
-          Avanço Operacional: 1º Trimestre de 2026
+          Avanço Operacional: Jan a Ago de 2026
         </h2>
         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
             <div>
-              <h3 className="text-lg font-bold text-slate-800">Produção Assistencial e Ocupação (Jan a Mar / 2026)</h3>
+              <h3 className="text-lg font-bold text-slate-800">Produção Assistencial e Ocupação (Jan a Ago / 2026)</h3>
               <p className="text-sm text-slate-500 mt-1">Comparativo de procedimentos cirúrgicos cruzado com a taxa de ocupação hospitalar.</p>
             </div>
           </div>
@@ -479,6 +528,131 @@ export default function App() {
                 <Bar yAxisId="left" dataKey="geral" name="Cirurgia Geral" fill="#ec4899" radius={[4, 4, 0, 0]} stackId="especialidades" barSize={40} />
                 <Line yAxisId="right" type="monotone" dataKey="ocupacao" name="Taxa Ocupação (%)" stroke="#f59e0b" strokeWidth={3} dot={{ r: 5, fill: '#f59e0b' }} />
               </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-xs text-slate-400 mt-2 text-right">* Dados de Agosto/2026 podem estar parciais (mês em andamento na atualização da base).</p>
+        </div>
+      </div>
+
+      {/* NOVA SEÇÃO: Indicadores Complementares 2026 (fonte: Dados 2026.xlsx) */}
+      <div className="mt-12 mb-12">
+        <h2 className="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+          <ClipboardList className="mr-2 text-blue-500" />
+          Indicadores Complementares: Jan a Ago de 2026
+        </h2>
+
+        {/* Mini KPIs */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+          <KPICard
+            title="Vagas Ortopedia (JPII)"
+            value="1.699"
+            subtitle="Total disponibilizado · Jan-Ago/26"
+            icon={Bed}
+            colorClass="bg-blue-100 text-blue-600"
+          />
+          <KPICard
+            title="Reinternações (SAMD)"
+            value="18"
+            subtitle="Casos registrados · Jan-Ago/26"
+            icon={RefreshCcw}
+            colorClass="bg-amber-100 text-amber-600"
+          />
+          <KPICard
+            title="Encaminhamentos Alta Complexidade"
+            value={totalEncaminhamentosAltaComplexidade.toLocaleString('pt-BR')}
+            subtitle="5 unidades de referência · Jan-Ago/26"
+            icon={Ambulance}
+            colorClass="bg-rose-100 text-rose-600"
+          />
+          <KPICard
+            title="Média de Permanência"
+            value="11,7 dias"
+            subtitle="Jan-Jul/26 (Ago ainda sem apuração)"
+            icon={Clock}
+            colorClass="bg-emerald-100 text-emerald-600"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Gráfico: Ocupação Geral vs Infectados 2026 */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            <h3 className="text-lg font-bold text-slate-800 mb-1">Ocupação Hospitalar 2026: Geral vs. Isolamento</h3>
+            <p className="text-sm text-slate-500 mb-6">Leitos gerais comparados aos leitos de isolamento/infectados.</p>
+            <div className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={ocupacao2026} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorGeral26" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorInfect26" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                  <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{fill: '#64748b'}} tickFormatter={(value) => `${value}%`} />
+                  <Tooltip
+                    formatter={(value) => [`${value}%`, '']}
+                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Legend iconType="circle" />
+                  <Area type="monotone" dataKey="geral" name="Leitos Gerais" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorGeral26)" />
+                  <Area type="monotone" dataKey="infectados" name="Isolamento/Infectados" stroke="#ef4444" strokeWidth={3} fillOpacity={1} fill="url(#colorInfect26)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="text-xs text-slate-400 mt-2 text-right">* Dados de Agosto/2026 podem estar parciais.</p>
+          </div>
+
+          {/* Gráfico: Exames Regulados por Tipo */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            <h3 className="text-lg font-bold text-slate-800 mb-1">Exames Regulados por Tipo</h3>
+            <p className="text-sm text-slate-500 mb-6">Total realizado de Jan a Jul / 2026.</p>
+            <div className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={examesPorTipo2026} layout="vertical" margin={{ top: 5, right: 30, left: 10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                  <XAxis type="number" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                  <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} width={90} />
+                  <Tooltip
+                    formatter={(value) => [`${value} exames`, 'Total']}
+                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    cursor={{fill: '#f1f5f9'}}
+                  />
+                  <Bar dataKey="value" name="Exames" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={16} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        {/* Gráfico: Encaminhamentos para Alta Complexidade */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+          <h3 className="text-lg font-bold text-slate-800 mb-1 flex items-center gap-2">
+            <Hospital size={20} className="text-slate-400" />
+            Encaminhamentos para Unidades de Alta Complexidade
+          </h3>
+          <p className="text-sm text-slate-500 mb-6">Pacientes referenciados por unidade de destino, Jan a Ago / 2026.</p>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={altaComplexidade2026} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                <Tooltip
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  cursor={{fill: '#f1f5f9'}}
+                />
+                <Legend iconType="circle" />
+                <Bar dataKey="hbap" name="HBAP" stackId="destino" fill={DEST_COLORS.hbap} radius={[0, 0, 0, 0]} />
+                <Bar dataKey="hospitalCentral" name="Hospital Central" stackId="destino" fill={DEST_COLORS.hospitalCentral} radius={[0, 0, 0, 0]} />
+                <Bar dataKey="prontocordis" name="Prontocordis" stackId="destino" fill={DEST_COLORS.prontocordis} radius={[0, 0, 0, 0]} />
+                <Bar dataKey="institutoCoracao" name="Instituto do Coração" stackId="destino" fill={DEST_COLORS.institutoCoracao} radius={[0, 0, 0, 0]} />
+                <Bar dataKey="samar" name="Hospital Samar" stackId="destino" fill={DEST_COLORS.samar} radius={[4, 4, 0, 0]} />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
